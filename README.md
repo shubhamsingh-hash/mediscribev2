@@ -101,10 +101,6 @@ MediScribe India aims to save Indian doctors over **8 hours a week** by slashing
 
 ---
 
-## 👥 Contributors
-
-- **Shubham Singh** (Lead Developer)
-- **Dr. Roshan David Jathanna** (Faculty Advisor)
 
 ---
 *Built at MIT Manipal, MAHE · March 2026*
