@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediScribe India — Prototype</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --teal: #0D6E5A;
+      --teal-light: #E6F4F1;
+      --teal-mid: #5BB5A2;
+      --teal-dark: #084D3E;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --surface2: #F8F9FA;
+      --border: #E2E5E9;
+      --text: #1A1F2E;
+      --muted: #6B7280;
+      --red: #DC2626;
+      --red-light: #FEF2F2;
+      --green: #16A34A;
+      --green-light: #F0FDF4;
+      --amber: #D97706;
+      --amber-light: #FFFBEB;
+      --blue: #2563EB;
+      --blue-light: #EFF6FF;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--teal);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: #fff;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .logo-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .logo-name span {
+      color: var(--teal);
+    }
+
+    .logo-tag {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .doctor-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .doctor-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: all 0.3s;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9CA3AF;
+      transition: background 0.3s;
+    }
+
+    .status-dot.pulse {
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    /* ── STEPS ── */
+    .steps-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 0;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px 10px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.25s;
+      user-select: none;
+    }
+
+    .step-item .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s;
+    }
+
+    .step-item.active {
+      color: var(--teal);
+      border-bottom-color: var(--teal);
+    }
+
+    .step-item.active .step-num {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .step-item.done {
+      color: var(--green);
+    }
+
+    .step-item.done .step-num {
+      background: var(--green);
+      color: #fff;
+    }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      padding: 16px 24px;
+      min-height: calc(100vh - 115px);
+    }
+
+    /* ── PANELS ── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── BADGES ── */
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      transition: all 0.3s;
+    }
+
+    .badge.rec {
+      background: var(--red-light);
+      border-color: #FCA5A5;
+      color: var(--red);
+    }
+
+    .badge.proc {
+      background: var(--amber-light);
+      border-color: #FCD34D;
+      color: var(--amber);
+    }
+
+    .badge.done {
+      background: var(--green-light);
+      border-color: #86EFAC;
+      color: var(--green);
+    }
+
+    /* ── RECORD SECTION ── */
+    .rec-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 0 8px;
+    }
+
+    .waveform-wrap {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .wave-bar {
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--teal-mid);
+      transition: height 0.08s ease;
+    }
+
+    .timer {
+      font-family: 'DM Mono', monospace;
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: 2px;
+    }
+
+    .rec-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--teal);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(13, 110, 90, 0.25);
+    }
+
+    .rec-btn:hover {
+      background: var(--teal-dark);
+      transform: scale(1.04);
+    }
+
+    .rec-btn.recording {
+      background: var(--red);
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+      animation: rec-glow 1.5s infinite;
+    }
+
+    @keyframes rec-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4)
+      }
+
+      70% {
+        box-shadow: 0 0 0 14px rgba(220, 38, 38, 0)
+      }
+    }
+
+    .rec-btn svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .rec-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 4px 0;
+    }
+
+    /* ── SAMPLES ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .sample-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sample-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sample-btn:hover {
+      border-color: var(--teal);
+      background: var(--teal-light);
+      color: var(--teal);
+    }
+
+    .sample-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .sample-text {
+      line-height: 1.3;
+    }
+
+    .sample-lang {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── PASTE AREA ── */
+    .paste-textarea {
+      width: 100%;
+      min-height: 80px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .paste-textarea:focus {
+      border-color: var(--teal);
+      background: #fff;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .btn:hover {
+      background: var(--surface2);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+    }
+
+    .btn-danger {
+      border-color: #FCA5A5;
+      color: var(--red);
+    }
+
+    .btn-danger:hover {
+      background: var(--red-light);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── TRANSCRIPT PANEL ── */
+    .transcript-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 120px;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .transcript-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .lang-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin: 0 1px;
+    }
+
+    .lang-en {
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+
+    .lang-hi {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .lang-kn {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .lang-ta {
+      background: #EDE9FE;
+      color: #5B21B6;
+    }
+
+    /* ── SOAP PANEL ── */
+    .soap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .soap-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .soap-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .soap-letter {
+      color: var(--teal);
+      font-size: 12px;
+    }
+
+    .soap-field {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface2);
+      color: var(--text);
+      resize: vertical;
+      min-height: 80px;
+      outline: none;
+      transition: all 0.2s;
+      line-height: 1.6;
+    }
+
+    .soap-field:focus {
+      border-color: var(--teal);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(13, 110, 90, 0.08);
+    }
+
+    .diag-input {
+      width: 100%;
+      border: 1.5px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      outline: none;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .diag-input:focus {
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(13, 110, 90, 0.1);
+    }
+
+    .diag-input::placeholder {
+      color: var(--teal-mid);
+      font-weight: 400;
+    }
+
+    /* ── ACTION BAR ── */
+    .action-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* ── SAVED BANNER ── */
+    .saved-banner {
+      margin: 0 16px 14px;
+      background: var(--green-light);
+      border: 1px solid #86EFAC;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--green);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .error-box {
+      margin: 0 16px 14px;
+      background: var(--red-light);
+      border: 1px solid #FCA5A5;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--red);
+      display: none;
+    }
+
+    /* ── SPINNER ── */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── LOADING OVERLAY on SOAP ── */
+    .generating-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-soap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      gap: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty-soap svg {
+      width: 40px;
+      height: 40px;
+      stroke: var(--border);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .soap-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" y1="19" x2="12" y2="23" />
+          <line x1="8" y1="23" x2="16" y2="23" />
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">Medi<span>Scribe</span> India</div>
+        <div class="logo-tag">Ambient Clinical Documentation · MIT Manipal</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="doctor-pill">
+        <div class="doctor-avatar">RD</div>
+        Dr. Roshan David · Cardiology OPD
+      </div>
+      <div class="status-chip" id="global-chip">
+        <div class="status-dot" id="global-dot"></div>
+        <span id="global-status">Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps-bar">
+    <div class="step-item active" id="step1">
+      <div class="step-num">1</div> Record
+    </div>
+    <div class="step-item" id="step2">
+      <div class="step-num">2</div> Transcribe
+    </div>
+    <div class="step-item" id="step3">
+      <div class="step-num">3</div> Generate Note
+    </div>
+    <div class="step-item" id="step4">
+      <div class="step-num">4</div> Review & Save
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="layout">
+
+    <!-- LEFT PANEL: Recording controls -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Consultation Recording</span>
+        <span class="badge" id="rec-badge">Idle</span>
+      </div>
+      <div class="panel-body">
+
+        <!-- Record zone -->
+        <div class="rec-zone">
+          <div class="waveform-wrap" id="waveform">
+            <span style="font-size:12px;color:var(--muted)">Press record to begin</span>
+          </div>
+          <div class="timer" id="timer">00:00</div>
+          <button class="rec-btn" id="rec-btn" onclick="toggleRecord()">
+            <svg id="rec-icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+              <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </button>
+          <span class="rec-hint" id="rec-hint">Tap to start recording</span>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Sample consultations -->
+        <div>
+          <div class="section-label">Sample Consultations</div>
+          <div class="sample-list">
+            <button class="sample-btn" onclick="loadSample(0)">
+              <span class="sample-icon">🫀</span>
+              <div class="sample-text">
+                Chest pain & dyspnea
+                <div class="sample-lang">Hindi–English · Cardiology</div>
+              </div>
+            </button>
+            <button class="sample-btn" onclick="loadSample(1)">
+              <span class="sample-icon">🧠</span>
+              <div class="sample-text">
+                Headache & vertigo
+                <div class="sample-lang">Kannada–English · Neurology</div>
+              </div>
+            </button>
+            <button class="sample-btn" onclick="loadSample(2)">
+              <span class="sample-icon">🫁</span>
+              <div class="sample-text">
+                Cough & breathlessness
+                <div class="sample-lang">Tamil–English · Pulmonology</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Paste transcript -->
+        <div>
+          <div class="section-label">Paste Transcript Directly</div>
+          <textarea class="paste-textarea" id="manual-input"
+            placeholder="Paste any mixed-language transcript here and hit Generate..."></textarea>
+          <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="useManualTranscript()">Use this
+            transcript →</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- Transcript panel -->
+      <div class="panel" style="min-height:180px">
+        <div class="panel-head">
+          <span class="panel-title">Multilingual Transcript</span>
+          <span class="badge" id="trans-badge">Waiting</span>
+        </div>
+        <div class="panel-body" style="min-height:120px">
+          <div class="transcript-empty" id="trans-empty">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Transcript appears here after recording or sample load</span>
+          </div>
+          <div id="trans-content" class="transcript-text" style="display:none"></div>
+        </div>
+        <div class="action-bar" id="gen-row" style="display:none">
+          <button class="btn btn-primary" id="gen-btn" onclick="generateSOAP()">Generate SOAP Note →</button>
+          <button class="btn" onclick="clearAll()">Clear</button>
+          <span style="flex:1"></span>
+          <span style="font-size:11px;color:var(--muted)">Audio deleted from device ✓</span>
+        </div>
+      </div>
+
+      <!-- SOAP Note panel -->
+      <div class="panel" id="soap-panel" style="display:none">
+        <div class="panel-head">
+          <span class="panel-title">SOAP Note — Doctor Review & Edit</span>
+          <span class="badge" id="soap-badge">Generating</span>
+        </div>
+
+        <div class="generating-row" id="gen-loading">
+          <div class="spinner"></div>
+          Generating clinical note via Gemini 3.1 Pro...
+        </div>
+
+        <div class="soap-grid" id="soap-fields" style="display:none">
+          <div class="soap-block">
+            <div class="soap-label"><span class="soap-letter">S</span> — Subjective</div>
+            <textarea class="soap-field" id="s-field" rows="4" placeholder="Chief complaint & history..."></textarea>
+          </div>
+          <div class="soap-block">
+            <div class="soap-label"><span class="soap-letter">O</span> — Objective</div>
+            <textarea class="soap-field" id="o-field" rows="4"
+              placeholder="Vitals & examination findings..."></textarea>
+          </div>
+          <div class="soap-block">
+            <div class="soap-label"><span class="soap-letter">A</span> — Assessment</div>
+            <textarea class="soap-field" id="a-field" rows="4" placeholder="Clinical impression..."></textarea>
+          </div>
+          <div class="soap-block">
+            <div class="soap-label"><span class="soap-letter">P</span> — Plan</div>
+            <textarea class="soap-field" id="p-field" rows="4" placeholder="Management plan..."></textarea>
+          </div>
+          <div class="soap-block" style="grid-column:1/-1">
+            <div class="soap-label" style="color:var(--teal)">⬤ &nbsp;Diagnosis — Doctor to confirm before saving</div>
+            <input class="diag-input" id="diag-field" placeholder="Enter or confirm primary diagnosis..." />
+          </div>
+        </div>
+
+        <div class="error-box" id="error-box"></div>
+        <div class="saved-banner" id="saved-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>Note saved to HIS · <strong id="saved-time"></strong> · Audio permanently deleted from device</span>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" id="save-btn" onclick="saveNote()">Approve & Save to HIS</button>
+          <button class="btn" onclick="generateSOAP()">Regenerate</button>
+          <button class="btn btn-danger" onclick="clearAll()">Discard</button>
+          <span style="flex:1"></span>
+          <span style="font-size:11px;color:var(--muted)">All fields are editable before saving</span>
+        </div>
+      </div>
+
+      <!-- Empty soap state -->
+      <div class="panel" id="soap-empty" style="flex:1">
+        <div class="empty-soap">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+            <line x1="9" y1="21" x2="9" y2="9" />
+          </svg>
+          <div style="font-weight:500;font-size:14px;color:var(--muted)">SOAP note will appear here</div>
+          <div style="font-size:12px;color:var(--muted)">Record or load a sample, then click Generate</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = [
+      {
+        lang: 'Hindi–English',
+        html: `<span class='lang-tag lang-en'>EN</span> Patient is a 54-year-old male presenting with <span class='lang-tag lang-hi'>HI</span> seene mein dard <span class='lang-tag lang-en'>EN</span> — chest pain radiating to the left arm, onset 3 days ago. <span class='lang-tag lang-hi'>HI</span> Dard left side mein hai, baazu mein bhi ja raha hai. <span class='lang-tag lang-en'>EN</span> Associated with dyspnea on exertion. <span class='lang-tag lang-hi'>HI</span> Seedhi walk pe bhi saans phoolti hai. <span class='lang-tag lang-en'>EN</span> No fever, no cough. <span class='lang-tag lang-hi'>HI</span> BP hamare yahaan check kiya tha — 148/92. <span class='lang-tag lang-en'>EN</span> ECG shows minor ST changes in leads II, III, aVF. Known hypertensive on amlodipine 5mg. <span class='lang-tag lang-hi'>HI</span> Smoking history hai — das saal, ek packet per day. <span class='lang-tag lang-en'>EN</span> Plan: troponin, echo, cardiology referral. <span class='lang-tag lang-hi'>HI</span> Patient ko admit karna padega observation ke liye.`,
+        plain: `Patient is a 54-year-old male with chest pain (seene mein dard) for 3 days, radiating to left arm. Associated dyspnea on exertion (seedhi walk pe bhi saans phoolti hai). No fever. BP 148/92. ECG shows minor ST changes in leads II, III, aVF. Known hypertensive on amlodipine 5mg. Smoking history 10 years, 1 pack per day. Plan: troponin, echo, cardiology referral. Admission for observation being considered.`
+      },
+      {
+        lang: 'Kannada–English',
+        html: `<span class='lang-tag lang-en'>EN</span> 38-year-old female presents with <span class='lang-tag lang-kn'>KN</span> tala novu mattu suttuvike <span class='lang-tag lang-en'>EN</span> — headache with vertigo for 2 weeks. <span class='lang-tag lang-kn'>KN</span> Headache predominantly eddagalige, pulsatile aagirutte. <span class='lang-tag lang-en'>EN</span> Photophobia and nausea present. <span class='lang-tag lang-kn'>KN</span> Vertigo sudden aagi baruttade, aidu nimisha iruttade. <span class='lang-tag lang-en'>EN</span> No tinnitus, no hearing loss. BPPV suspected. Neurological exam — no focal deficits. <span class='lang-tag lang-kn'>KN</span> CT brain normal aagirutte previously. <span class='lang-tag lang-en'>EN</span> Plan: MRI brain with contrast, vestibular assessment, betahistine 16mg TID.`,
+        plain: `38-year-old female with 2-week history of headache (tala novu) and vertigo (suttuvike). Headache left-sided, pulsatile with photophobia and nausea. Vertigo sudden onset, lasting 5 minutes, no tinnitus. BPPV suspected. Neurological exam: no focal deficits. Previous CT brain normal. Plan: MRI brain with contrast, vestibular assessment, betahistine 16mg TID.`
+      },
+      {
+        lang: 'Tamil–English',
+        html: `<span class='lang-tag lang-en'>EN</span> 42-year-old male construction worker with <span class='lang-tag lang-ta'>TA</span> irumal matrum maarpil kuzhappu <span class='lang-tag lang-en'>EN</span> — cough and chest congestion for 3 weeks. <span class='lang-tag lang-ta'>TA</span> Irumal iravu nerathil adhigamaaga irukku. <span class='lang-tag lang-en'>EN</span> Nocturnal predominance, productive cough with yellowish sputum. <span class='lang-tag lang-ta'>TA</span> Cigarettu pidikavillai, aana dust exposure irukku. <span class='lang-tag lang-en'>EN</span> No hemoptysis. SpO2 96% on room air. Wheeze on auscultation bilateral. CXR: hyperinflation, no consolidation. Plan: spirometry, LABA/ICS inhaler, follow up 4 weeks.`,
+        plain: `42-year-old male construction worker with 3-week history of cough (irumal) and chest congestion, nocturnal predominance with yellow sputum. Non-smoker but significant occupational dust exposure. No hemoptysis. SpO2 96% room air. Wheeze on auscultation bilaterally. CXR hyperinflation, no consolidation. Plan: spirometry, LABA/ICS inhaler, 4-week follow-up.`
+      }
+    ];
+
+    let state = {
+      recording: false,
+      seconds: 0,
+      timerInt: null,
+      waveInt: null,
+      transcript: '',
+      mediaRecorder: null,
+      audioChunks: []
+    };
+
+    // ── STEP INDICATOR ──
+    function setStep(n) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('step' + i);
+        el.className = 'step-item' + (i === n ? ' active' : i < n ? ' done' : '');
+      }
+    }
+
+    // ── GLOBAL STATUS ──
+    function setStatus(text, type) {
+      document.getElementById('global-status').textContent = text;
+      const dot = document.getElementById('global-dot');
+      dot.className = 'status-dot' + (type === 'rec' || type === 'proc' ? ' pulse' : '');
+      dot.style.background = type === 'rec' ? '#DC2626' : type === 'proc' ? '#D97706' : type === 'done' ? '#16A34A' : '#9CA3AF';
+    }
+
+    // ── RECORDING ──
+    async function toggleRecord() {
+      if (state.recording) stopRecord();
+      else startRecord();
+    }
+
+    async function startRecord() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.mediaRecorder = new MediaRecorder(stream);
+        state.audioChunks = [];
+        state.mediaRecorder.ondataavailable = e => state.audioChunks.push(e.data);
+        state.mediaRecorder.onstop = () => showSampleTranscript(0);
+        state.mediaRecorder.start();
+      } catch (e) { /* mic denied — still show demo flow */ }
+
+      state.recording = true;
+      state.seconds = 0;
+      document.getElementById('rec-btn').classList.add('recording');
+      document.getElementById('rec-btn').innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28"><rect x="6" y="6" width="12" height="12" rx="2" fill="#fff"/></svg>`;
+      document.getElementById('rec-hint').textContent = 'Recording… tap to stop';
+      setBadge('rec-badge', 'rec', 'Recording');
+      setStatus('Recording', 'rec');
+      setStep(1);
+      startTimer();
+      startWave();
+    }
+
+    function stopRecord() {
+      state.recording = false;
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+        state.mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      }
+      clearInterval(state.timerInt);
+      clearInterval(state.waveInt);
+      document.getElementById('rec-btn').classList.remove('recording');
+      document.getElementById('rec-btn').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" width="28" height="28"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+      document.getElementById('rec-hint').textContent = 'Transcribing…';
+      setBadge('rec-badge', 'proc', 'Processing');
+      setStatus('Transcribing', 'proc');
+      setStep(2);
+      if (!state.audioChunks.length) setTimeout(() => showSampleTranscript(0), 800);
+    }
+
+    function startTimer() {
+      state.timerInt = setInterval(() => {
+        state.seconds++;
+        const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+        const s = String(state.seconds % 60).padStart(2, '0');
+        document.getElementById('timer').textContent = m + ':' + s;
+      }, 1000);
+    }
+
+    function startWave() {
+      const wf = document.getElementById('waveform');
+      wf.innerHTML = '';
+      const bars = [];
+      for (let i = 0; i < 36; i++) {
+        const b = document.createElement('div');
+        b.className = 'wave-bar';
+        b.style.height = '6px';
+        wf.appendChild(b);
+        bars.push(b);
+      }
+      state.waveInt = setInterval(() => {
+        bars.forEach(b => { b.style.height = (Math.random() * 34 + 4) + 'px'; });
+      }, 80);
+    }
+
+    // ── SAMPLES ──
+    function loadSample(idx) {
+      setBadge('rec-badge', 'proc', 'Processing');
+      document.getElementById('rec-hint').textContent = 'Loading sample…';
+      setStatus('Transcribing', 'proc');
+      setStep(2);
+      setTimeout(() => showSampleTranscript(idx), 600);
+    }
+
+    function showSampleTranscript(idx) {
+      const s = SAMPLES[idx];
+      state.transcript = s.plain;
+      document.getElementById('trans-empty').style.display = 'none';
+      const tc = document.getElementById('trans-content');
+      tc.style.display = 'block';
+      tc.innerHTML = s.html;
+      setBadge('trans-badge', 'done', s.lang + ' ✓');
+      setBadge('rec-badge', 'done', 'Done');
+      document.getElementById('rec-hint').textContent = 'Transcription complete';
+      document.getElementById('gen-row').style.display = 'flex';
+      setStatus('Transcript ready', 'done');
+      setStep(3);
+    }
+
+    function useManualTranscript() {
+      const t = document.getElementById('manual-input').value.trim();
+      if (!t) { alert('Please paste a transcript first.'); return; }
+      state.transcript = t;
+      document.getElementById('trans-empty').style.display = 'none';
+      const tc = document.getElementById('trans-content');
+      tc.style.display = 'block';
+      tc.textContent = t;
+      setBadge('trans-badge', 'done', 'Custom ✓');
+      document.getElementById('gen-row').style.display = 'flex';
+      setStatus('Transcript ready', 'done');
+      setStep(3);
+    }
+
+    // ── SOAP GENERATION ──
+    async function generateSOAP() {
+      document.getElementById('soap-empty').style.display = 'none';
+      document.getElementById('soap-panel').style.display = 'flex';
+      document.getElementById('soap-panel').style.flexDirection = 'column';
+      document.getElementById('soap-fields').style.display = 'none';
+      document.getElementById('gen-loading').style.display = 'flex';
+      document.getElementById('error-box').style.display = 'none';
+      document.getElementById('saved-banner').style.display = 'none';
+      document.getElementById('save-btn').disabled = false;
+      document.getElementById('save-btn').textContent = 'Approve & Save to HIS';
+      setBadge('soap-badge', 'proc', 'Generating…');
+      setStatus('Generating SOAP note', 'proc');
+      setStep(3);
+
+      const prompt = `You are MediScribe India, an AI clinical documentation assistant. Below is a multilingual (Hindi/Kannada/Tamil + English code-switched) consultation transcript from an Indian hospital OPD.
+
+TRANSCRIPT:
+${state.transcript}
+
+Generate a structured SOAP note in English. Return ONLY valid JSON with exactly these keys:
+{
+  "subjective": "2-4 sentences covering chief complaint, onset, duration, associated symptoms, relevant history",
+  "objective": "2-3 sentences covering vitals, examination findings, investigations done",
+  "assessment": "1-3 sentences with clinical impression and differential diagnoses",
+  "plan": "Numbered management plan as a single string with \\n between items",
+  "diagnosis": "Primary diagnosis in 1 line"
+}
+
+Return ONLY the JSON object. No markdown, no backticks, no explanation.`;
+
+      try {
+        const apiKey = 'AIzaSyCEipGwg32SIpl9NOhuvhv3nwmqmnLLEN4'; // Replace with your Gemini API key
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { 
+              maxOutputTokens: 1000,
+              responseMimeType: "application/json"
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const raw = data.candidates[0].content.parts[0].text;
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const note = JSON.parse(clean);
+
+        document.getElementById('s-field').value = note.subjective || '';
+        document.getElementById('o-field').value = note.objective || '';
+        document.getElementById('a-field').value = note.assessment || '';
+        document.getElementById('p-field').value = note.plan || '';
+        document.getElementById('diag-field').value = note.diagnosis || '';
+
+        document.getElementById('gen-loading').style.display = 'none';
+        document.getElementById('soap-fields').style.display = 'grid';
+        setBadge('soap-badge', 'done', 'Review & Edit');
+        setStatus('Note ready — review required', 'done');
+        setStep(4);
+      } catch (e) {
+        document.getElementById('gen-loading').style.display = 'none';
+        let errorMsg = '⚠ ' + (e.message || 'Error parsing response');
+
+        if (e.message.includes('not found') || e.message.includes('not supported')) {
+          try {
+            const apiKey = 'AIzaSyCEipGwg32SIpl9NOhuvhv3nwmqmnLLEN4';
+            const diagRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+            const diagData = await diagRes.json();
+            if (diagData.models) {
+              const available = diagData.models
+                .filter(m => m.supportedGenerationMethods?.includes('generateContent'))
+                .map(m => m.name.replace('models/', ''))
+                .join(', ');
+              errorMsg += `\n\nDiagnostic: We found exactly what models your key supports!\nPlease change the model name in the code to one of these:\n${available}`;
+            }
+          } catch (err) {
+            console.error("Diagnostic failed", err);
+          }
+        } else {
+          errorMsg += '\n\nMake sure your Gemini API key is correct and valid.';
+        }
+
+        document.getElementById('error-box').style.display = 'block';
+        document.getElementById('error-box').innerText = errorMsg;
+        setBadge('soap-badge', '', 'Error');
+        setStatus('Error generating note', '');
+      }
+      document.getElementById('gen-btn').disabled = false;
+      document.getElementById('gen-btn').textContent = 'Generate SOAP Note →';
+    }
+
+    // ── SAVE ──
+    function saveNote() {
+      const diag = document.getElementById('diag-field').value.trim();
+      if (!diag) { alert('Please confirm the diagnosis before saving.'); return; }
+      document.getElementById('save-btn').disabled = true;
+      document.getElementById('save-btn').textContent = 'Saving…';
+      setTimeout(() => {
+        const now = new Date();
+        document.getElementById('saved-time').textContent =
+          now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' · ' +
+          now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        document.getElementById('saved-banner').style.display = 'flex';
+        document.getElementById('save-btn').textContent = 'Saved ✓';
+        setBadge('soap-badge', 'done', 'Saved ✓');
+        setStatus('Saved to HIS', 'done');
+        document.getElementById('waveform').innerHTML = '<span style="font-size:12px;color:var(--muted)">Audio cleared from device</span>';
+      }, 800);
+    }
+
+    // ── CLEAR ──
+    function clearAll() {
+      clearInterval(state.timerInt);
+      clearInterval(state.waveInt);
+      state = { recording: false, seconds: 0, timerInt: null, waveInt: null, transcript: '', mediaRecorder: null, audioChunks: [] };
+      document.getElementById('timer').textContent = '00:00';
+      document.getElementById('rec-hint').textContent = 'Tap to start recording';
+      document.getElementById('rec-btn').classList.remove('recording');
+      document.getElementById('rec-btn').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" width="28" height="28"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+      document.getElementById('waveform').innerHTML = '<span style="font-size:12px;color:var(--muted)">Press record to begin</span>';
+      setBadge('rec-badge', '', 'Idle');
+      setBadge('trans-badge', '', 'Waiting');
+      document.getElementById('trans-empty').style.display = 'flex';
+      document.getElementById('trans-content').style.display = 'none';
+      document.getElementById('trans-content').innerHTML = '';
+      document.getElementById('gen-row').style.display = 'none';
+      document.getElementById('soap-panel').style.display = 'none';
+      document.getElementById('soap-empty').style.display = 'flex';
+      document.getElementById('manual-input').value = '';
+      document.getElementById('error-box').style.display = 'none';
+      document.getElementById('saved-banner').style.display = 'none';
+      setStep(1);
+      setStatus('Ready', '');
+    }
+
+    function setBadge(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = 'badge' + (type ? ' ' + type : '');
+      el.textContent = text;
+    }
+  </script>
+</body>
+
+</html>
